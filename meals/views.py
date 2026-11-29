@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
@@ -82,60 +83,60 @@ def meal_tracker(request):
 
 
 @login_required(login_url='login')
+@require_POST
 def add_meal(request):
 
-    if request.method == 'POST':
-        form = MealLogForm(request.POST)
+    form = MealLogForm(request.POST)
 
-        if form.is_valid():
-            meal = form.save(commit=False)
-            meal.user = request.user
-            meal.save()
+    if form.is_valid():
+        meal = form.save(commit=False)
+        meal.user = request.user
+        meal.save()
 
-            messages.success(
-                request,
-                f'{meal.food.name} successfully added to your food log!'
-            )
-        else:
-            messages.error(request, 'Please check your meal information.')
+        messages.success(
+            request,
+            f'{meal.food.name} successfully added to your food log!'
+        )
+    else:
+        messages.error(request, 'Please check your meal information.')
 
     return redirect('meal_tracker')
 
 
 @login_required(login_url='login')
+@require_POST
 def update_calorie_goal(request):
 
     calorie_goal, created = DailyCalorieGoal.objects.get_or_create(
         user=request.user
     )
 
-    if request.method == 'POST':
-        form = DailyCalorieGoalForm(
-            request.POST,
-            instance=calorie_goal
-        )
+    form = DailyCalorieGoalForm(
+        request.POST,
+        instance=calorie_goal
+    )
 
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Your calorie goal has been updated.')
-        else:
-            messages.error(request, 'Please enter a valid calorie goal.')
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Your calorie goal has been updated.')
+    else:
+        messages.error(request, 'Please enter a valid calorie goal.')
 
     return redirect('meal_tracker')
 
 
 @login_required(login_url='login')
+@require_POST
 def delete_meal(request, meal_id):
 
-    if request.method == 'POST':
-        meal = get_object_or_404(
-            MealLog,
-            id=meal_id,
-            user=request.user
-        )
+    meal = get_object_or_404(
+        MealLog,
+        id=meal_id,
+        user=request.user
+    )
 
-        meal.delete()
+    meal.delete()
 
-        messages.success(request, 'Meal removed from your food log.')
+    messages.success(request, 'Meal removed from your food log.')
 
     return redirect('meal_tracker')
