@@ -1,6 +1,6 @@
 
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from .models import User, Profile
 
 
@@ -86,3 +86,8 @@ class ProfileForm(forms.ModelForm):
         fields = [
             'contact_number',
         ]
+
+class LoginForm(AuthenticationForm):
+
+    def clean_username(self):
+        return self.cleaned_data['username'].strip().lower()
