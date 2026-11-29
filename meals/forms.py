@@ -1,4 +1,6 @@
+
 from django import forms
+from django.core.validators import MinValueValidator
 from .models import MealLog, DailyCalorieGoal
 
 
@@ -25,6 +27,26 @@ class MealLogForm(forms.ModelForm):
             'servings': 'Number of Servings',
         }
 
+    def clean_servings(self):
+        servings = self.cleaned_data.get('servings')
+
+        if servings is None or servings <= 0:
+            raise forms.ValidationError(
+                "Number of servings must be greater than zero."
+            )
+
+        return servings
+
+    def clean_food(self):
+        food = self.cleaned_data.get('food')
+
+        if food is None:
+            raise forms.ValidationError(
+                "Please select a valid food."
+            )
+
+        return food
+
 
 class DailyCalorieGoalForm(forms.ModelForm):
 
@@ -43,3 +65,13 @@ class DailyCalorieGoalForm(forms.ModelForm):
         labels = {
             'target_calories': 'Daily Calorie Goal'
         }
+
+    def clean_target_calories(self):
+        target = self.cleaned_data.get('target_calories')
+
+        if target is None or target <= 0:
+            raise forms.ValidationError(
+                "Your daily calorie goal must be greater than zero."
+            )
+
+        return target
