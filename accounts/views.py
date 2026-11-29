@@ -208,3 +208,20 @@ def edit_profile(request):
             'edit_mode': True
         }
     )
+
+# CUSTOM 404 ERROR PAGE
+def custom_404(request, exception):
+    return render(
+        request,
+        '404.html',
+        status=404
+    )
+
+
+# CUSTOM 500 ERROR PAGE
+def custom_500(request):
+    return render(
+        request,
+        '500.html',
+        status=500
+    )
