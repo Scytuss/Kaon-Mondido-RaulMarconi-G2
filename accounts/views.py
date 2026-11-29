@@ -3,6 +3,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
+from django.db import transaction
 
 from .forms import (
     RegistrationForm,
@@ -10,6 +11,19 @@ from .forms import (
     ProfileForm,
     LoginForm
 )
+
+from .models import Profile
+
+
+def get_user_profile(user):
+    role = 'ADMIN' if user.is_superuser else 'MEMBER'
+
+    profile, created = Profile.objects.get_or_create(
+        user=user,
+        defaults={'role': role}
+    )
+
+    return profile
 
 
 # REGISTRATION
@@ -21,7 +35,8 @@ def register_view(request):
 
         if form.is_valid():
 
-            form.save()
+            with transaction.atomic():
+                form.save()
 
             messages.success(
                 request,
@@ -30,8 +45,12 @@ def register_view(request):
 
             return redirect('login')
 
-    else:
+        messages.error(
+            request,
+            "Please correct the errors in the registration form."
+        )
 
+    else:
         form = RegistrationForm()
 
     return render(
@@ -64,15 +83,12 @@ def login_view(request):
 
             return redirect('dashboard')
 
-        else:
-
-            messages.error(
-                request,
-                "Invalid username or password."
-            )
+        messages.error(
+            request,
+            "Invalid username or password."
+        )
 
     else:
-
         form = LoginForm()
 
     return render(
@@ -101,8 +117,9 @@ def logout_view(request):
 @login_required
 def dashboard_view(request):
 
-    if request.user.profile.role == 'ADMIN':
+    profile = get_user_profile(request.user)
 
+    if profile.role == 'ADMIN':
         return redirect('admin_dashboard')
 
     return redirect('member_dashboard')
@@ -112,7 +129,9 @@ def dashboard_view(request):
 @login_required
 def admin_dashboard(request):
 
-    if request.user.profile.role != 'ADMIN':
+    profile = get_user_profile(request.user)
+
+    if profile.role != 'ADMIN':
 
         messages.error(
             request,
@@ -131,7 +150,9 @@ def admin_dashboard(request):
 @login_required
 def member_dashboard(request):
 
-    if request.user.profile.role != 'MEMBER':
+    profile = get_user_profile(request.user)
+
+    if profile.role != 'MEMBER':
 
         messages.error(
             request,
@@ -150,12 +171,14 @@ def member_dashboard(request):
 @login_required
 def profile_view(request):
 
+    profile = get_user_profile(request.user)
+
     return render(
         request,
         'accounts/profile.html',
         {
             'user': request.user,
-            'profile': request.user.profile,
+            'profile': profile,
             'edit_mode': False
         }
     )
@@ -166,7 +189,7 @@ def profile_view(request):
 def edit_profile(request):
 
     user = request.user
-    profile = user.profile
+    profile = get_user_profile(user)
 
     if request.method == 'POST':
 
@@ -182,8 +205,9 @@ def edit_profile(request):
 
         if user_form.is_valid() and profile_form.is_valid():
 
-            user_form.save()
-            profile_form.save()
+            with transaction.atomic():
+                user_form.save()
+                profile_form.save()
 
             messages.success(
                 request,
@@ -191,6 +215,11 @@ def edit_profile(request):
             )
 
             return redirect('profile')
+
+        messages.error(
+            request,
+            "Your profile could not be updated. Please check the information entered."
+        )
 
     else:
 
@@ -209,19 +238,11 @@ def edit_profile(request):
         }
     )
 
-# CUSTOM 404 ERROR PAGE
+
+# CUSTOM ERROR PAGES
 def custom_404(request, exception):
-    return render(
-        request,
-        '404.html',
-        status=404
-    )
+    return render(request, '404.html', status=404)
 
 
-# CUSTOM 500 ERROR PAGE
 def custom_500(request):
-    return render(
-        request,
-        '500.html',
-        status=500
-    )
+    return render(request, '500.html', status=500)
