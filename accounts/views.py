@@ -1,7 +1,5 @@
-
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
-from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
@@ -9,7 +7,8 @@ from django.contrib import messages
 from .forms import (
     RegistrationForm,
     UserProfileForm,
-    ProfileForm
+    ProfileForm,
+    LoginForm
 )
 
 
@@ -47,7 +46,7 @@ def login_view(request):
 
     if request.method == 'POST':
 
-        form = AuthenticationForm(
+        form = LoginForm(
             request,
             data=request.POST
         )
@@ -74,7 +73,7 @@ def login_view(request):
 
     else:
 
-        form = AuthenticationForm()
+        form = LoginForm()
 
     return render(
         request,
