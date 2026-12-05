@@ -22,6 +22,30 @@ urlpatterns = [
     ),
 
     path(
+        'admin-foods/',
+        views.admin_food_management,
+        name='admin_food_management'
+    ),
+
+    path(
+        'admin-foods/add/',
+        views.admin_add_food,
+        name='admin_add_food'
+    ),
+
+    path(
+        'admin-foods/edit/<int:food_id>/',
+        views.admin_edit_food,
+        name='admin_edit_food'
+    ),
+
+    path(
+        'admin-foods/delete/<int:food_id>/',
+        views.admin_delete_food,
+        name='admin_delete_food'
+    ),
+
+    path(
         'member-dashboard/',
         views.member_dashboard,
         name='member_dashboard'

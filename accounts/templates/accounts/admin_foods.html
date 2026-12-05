@@ -1,0 +1,203 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<div class="dashboard-header">
+
+    <div>
+        <p class="welcome-label">KAON ADMINISTRATION</p>
+
+        <h1>Food Management</h1>
+
+        <p class="dashboard-subtitle">
+            Manage the food items available in the meal tracker.
+        </p>
+    </div>
+
+    <a href="{% url 'admin_dashboard' %}" class="btn-outline">
+        Back to Dashboard
+    </a>
+
+</div>
+
+
+<div class="admin-food-layout">
+
+    <section class="admin-food-form-card">
+
+        {% if editing_food %}
+            <h2>Edit Food Item</h2>
+            <p>Update the food's information and nutrition values.</p>
+        {% else %}
+            <h2>Add New Food</h2>
+            <p>Add a Filipino dish to the food database.</p>
+        {% endif %}
+
+
+        {% if editing_food %}
+
+            <form method="POST"
+                  action="{% url 'admin_edit_food' editing_food.id %}">
+
+                {% csrf_token %}
+
+                {{ food_form.as_p }}
+
+                <div class="admin-form-actions">
+
+                    <button type="submit" class="btn">
+                        Save Changes
+                    </button>
+
+                    <a href="{% url 'admin_food_management' %}"
+                       class="btn-outline">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        {% else %}
+
+            <form method="POST" action="{% url 'admin_add_food' %}">
+
+                {% csrf_token %}
+
+                {{ food_form.as_p }}
+
+                <button type="submit" class="btn">
+                    Add Food
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="admin-food-list-card">
+
+        <div class="admin-food-list-heading">
+
+            <div>
+                <h2>Food Database</h2>
+                <p>{{ foods|length }} food item(s) displayed.</p>
+            </div>
+
+        </div>
+
+
+        <form method="GET"
+              action="{% url 'admin_food_management' %}"
+              class="admin-food-search">
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search food name..."
+                class="form-input"
+            >
+
+            <button type="submit" class="btn">
+                Search
+            </button>
+
+            {% if search_query %}
+                <a href="{% url 'admin_food_management' %}"
+                   class="btn-outline">
+                    Clear
+                </a>
+            {% endif %}
+
+        </form>
+
+
+        <div class="admin-food-table-wrapper">
+
+            <table class="admin-food-table">
+
+                <thead>
+                    <tr>
+                        <th>Food</th>
+                        <th>Serving Size</th>
+                        <th>Calories</th>
+                        <th>Protein</th>
+                        <th>Carbs</th>
+                        <th>Fat</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for food in foods %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ food.name }}</strong>
+                            </td>
+
+                            <td>{{ food.serving_size }}</td>
+
+                            <td>{{ food.calories }}</td>
+
+                            <td>{{ food.protein }} g</td>
+
+                            <td>{{ food.carbohydrates }} g</td>
+
+                            <td>{{ food.fat }} g</td>
+
+                            <td>
+
+                                <div class="admin-food-actions">
+
+                                    <a href="{% url 'admin_food_management' %}?edit={{ food.id }}"
+                                       class="btn-small">
+                                        Edit
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{% url 'admin_delete_food' food.id %}"
+                                          onsubmit="return confirm('Are you sure you want to delete {{ food.name|escapejs }}?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn-small btn-danger">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="admin-empty-state">
+                                No food items found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
