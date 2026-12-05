@@ -1,3 +1,4 @@
+
 from decimal import Decimal
 
 from django.views.decorators.http import require_POST
@@ -8,7 +9,11 @@ from django.utils import timezone
 from django.db import transaction
 
 from .models import Food, MealLog, DailyCalorieGoal
-from .forms import MealLogForm, DailyCalorieGoalForm
+
+from .forms import (
+    MealLogForm,
+    DailyCalorieGoalForm
+)
 
 
 @login_required(login_url='login')
@@ -117,7 +122,6 @@ def add_meal(request):
             + form.errors.as_text()
         )
 
-    # Redirect after POST to prevent accidental form resubmission
     return redirect('meal_tracker')
 
 
