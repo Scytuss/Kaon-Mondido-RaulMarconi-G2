@@ -104,7 +104,7 @@ In the Render service dashboard, open **Environment → Environment Variables** 
 
 | Variable | Value |
 |---|---|
-| `DJANGO_SECRET_KEY` | Your generated production secret key |
+| `DJANGO_SECRET_KEY` | generated production secret key |
 | `DJANGO_DEBUG` | `False` |
 | `DJANGO_SECURE_SSL_REDIRECT` | `True` |
 | `ALLOWED_HOSTS` | `kaon.onrender.com` |
